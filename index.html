@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>EquityBrief — Research any stock in 60 seconds</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --indigo: #4f46e5;
+      --indigo-light: #eef2ff;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-600: #6b7280;
+      --gray-900: #111827;
+      --font: 'DM Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: #e8eaf0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 24px 16px 40px;
+    }
+
+    /* Phone frame */
+    .frame {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 32px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.18), 0 0 0 8px #1f2937;
+      overflow: hidden;
+      min-height: 720px;
+      position: relative;
+    }
+
+    /* Screen system */
+    .screen {
+      display: none;
+      flex-direction: column;
+      min-height: 720px;
+      animation: fadeIn 0.25s ease;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Screen 1: Landing ─────────────────── */
+    .s1-nav {
+      padding: 20px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-900);
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--indigo); }
+    .btn-login {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--indigo);
+      background: var(--indigo-light);
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .s1-hero {
+      padding: 36px 24px 0;
+      flex: 1;
+    }
+    .s1-tag {
+      display: inline-block;
+      background: var(--indigo-light);
+      color: var(--indigo);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.03em;
+      margin-bottom: 16px;
+    }
+    .s1-h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gray-900);
+      line-height: 1.25;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+    .s1-h1 em { color: var(--indigo); font-style: normal; }
+    .s1-sub {
+      font-size: 14px;
+      color: var(--gray-600);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 10px;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--gray-900);
+      background: var(--gray-50);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus { border-color: var(--indigo); background: #fff; }
+    .search-box input::placeholder { color: var(--gray-400); }
+    .btn-search {
+      padding: 12px 18px;
+      background: var(--indigo);
+      color: #fff;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+    .btn-search:hover { background: #4338ca; }
+
+    .try-label { font-size: 12px; color: var(--gray-400); margin-bottom: 8px; }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
+    .pill {
+      padding: 6px 12px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--gray-600);
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-light); }
+
+    .s1-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      padding: 20px 24px 32px;
+    }
+    .stat-card {
+      background: var(--gray-50);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gray-900);
+      letter-spacing: -0.5px;
+      margin-bottom: 3px;
+    }
+    .stat-num span { color: var(--indigo); }
+    .stat-lbl { font-size: 11px; color: var(--gray-400); line-height: 1.3; }
+
+    /* ── Screen 2: Loading ─────────────────── */
+    .s2-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 32px;
+      text-align: center;
+    }
+    .s2-ticker {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--gray-900);
+      letter-spacing: -1px;
+      margin-bottom: 6px;
+    }
+    .s2-sub { font-size: 13.5px; color: var(--gray-400); margin-bottom: 40px; }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--indigo-light);
+      color: var(--indigo);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+      margin-bottom: 32px;
+    }
+    .ai-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--indigo);
+      animation: pulse 1s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .steps { width: 100%; text-align: left; }
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 13.5px;
+      color: var(--gray-400);
+    }
+    .step:last-child { border-bottom: none; }
+    .step.done { color: var(--gray-900); }
+    .step.active { color: var(--indigo); font-weight: 500; }
+    .step-icon {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+      background: var(--gray-100);
+      color: var(--gray-400);
+    }
+    .step.done .step-icon { background: #dcfce7; color: var(--green); }
+    .step.active .step-icon {
+      background: var(--indigo-light);
+      color: var(--indigo);
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--gray-100);
+      border-radius: 2px;
+      margin-top: 32px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--indigo);
+      border-radius: 2px;
+      animation: progress 3s ease forwards;
+    }
+    @keyframes progress { from { width: 0%; } to { width: 85%; } }
+
+    /* ── Screen 3: Brief ───────────────────── */
+    .s3-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .s3-back {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--indigo);
+      font-weight: 500;
+      cursor: pointer;
+      background: none;
+      border: none;
+      margin-bottom: 14px;
+    }
+    .s3-ticker-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .s3-ticker { font-size: 22px; font-weight: 700; color: var(--gray-900); letter-spacing: -0.5px; }
+    .s3-name { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+    .s3-verdict {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .verdict-green { background: #dcfce7; color: var(--green); }
+    .verdict-amber { background: #fef3c7; color: var(--amber); }
+    .verdict-red { background: #fee2e2; color: var(--red); }
+
+    .s3-body { flex: 1; overflow-y: auto; padding: 16px 24px; }
+
+    .ai-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--indigo);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 14px;
+    }
+    .ai-label::before {
+      content: '';
+      display: block;
+      width: 6px; height: 6px;
+      background: var(--indigo);
+      border-radius: 50%;
+    }
+
+    .section { margin-bottom: 20px; }
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .section-text {
+      font-size: 13.5px;
+      color: var(--gray-900);
+      line-height: 1.6;
+    }
+
+    .fin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .fin-card {
+      background: var(--gray-50);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .fin-label { font-size: 11px; color: var(--gray-400); margin-bottom: 3px; }
+    .fin-value { font-size: 15px; font-weight: 700; color: var(--gray-900); }
+    .fin-trend { font-size: 11px; margin-top: 2px; }
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+
+    .flag {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+    .flag-red { background: #fef2f2; color: #991b1b; }
+    .flag-amber { background: #fffbeb; color: #92400e; }
+    .flag-green { background: #f0fdf4; color: #166534; }
+    .flag-icon { flex-shrink: 0; font-size: 14px; }
+
+    .peer-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .peer-table th {
+      text-align: left;
+      padding: 6px 8px;
+      color: var(--gray-400);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .peer-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--gray-100);
+      color: var(--gray-900);
+    }
+    .peer-table tr.highlight td { background: var(--indigo-light); font-weight: 600; }
+    .peer-table tr:last-child td { border-bottom: none; }
+
+    /* ── Screen 4: CTA ─────────────────────── */
+    .s4-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 32px 24px;
+    }
+    .s4-icon {
+      width: 56px; height: 56px;
+      background: var(--indigo-light);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      margin-bottom: 20px;
+    }
+    .s4-h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gray-900);
+      letter-spacing: -0.5px;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .s4-sub { font-size: 14px; color: var(--gray-600); line-height: 1.6; margin-bottom: 28px; }
+
+    .plan-card {
+      border: 1.5px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .plan-card.featured { border-color: var(--indigo); background: var(--indigo-light); }
+    .plan-name { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-bottom: 3px; }
+    .plan-card.featured .plan-name { color: var(--indigo); }
+    .plan-price { font-size: 20px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px; }
+    .plan-price span { font-size: 13px; font-weight: 400; color: var(--gray-400); }
+    .plan-features { list-style: none; }
+    .plan-features li {
+      font-size: 12.5px;
+      color: var(--gray-600);
+      padding: 3px 0;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .plan-features li::before { content: '✓'; color: var(--indigo); font-weight: 700; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--indigo);
+      color: #fff;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-ghost {
+      width: 100%;
+      padding: 12px;
+      background: none;
+      color: var(--gray-400);
+      font-family: var(--font);
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* Nav indicator */
+    .nav-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 0 8px;
+    }
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--gray-200);
+    }
+    .dot.active { background: var(--indigo); width: 20px; border-radius: 3px; }
+
+    /* Desktop label */
+    .frame-label {
+      font-size: 12px;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+
+  <p class="frame-label">EquityBrief — Interactive Prototype &nbsp;·&nbsp; Click to navigate</p>
+
+  <div class="frame">
+
+    <!-- ── Screen 1: Landing ── -->
+    <div class="screen active" id="s1">
+      <nav class="s1-nav">
+        <div class="logo">Equity<span>Brief</span></div>
+        <button class="btn-login">Sign in</button>
+      </nav>
+
+      <div class="s1-hero">
+        <div class="s1-tag">⚡ Powered by Gemini AI</div>
+        <h1 class="s1-h1">Research any stock in <em>60 seconds</em></h1>
+        <p class="s1-sub">EquityBrief turns hours of annual report reading into a structured, plain-language brief — for any NSE or BSE stock.</p>
+
+        <div class="search-box">
+          <input type="text" id="tickerInput" placeholder="Enter ticker e.g. EMMVEE" value="EMMVEE" maxlength="20" />
+          <button class="btn-search" onclick="goTo('s2')">Analyse →</button>
+        </div>
+
+        <p class="try-label">Try these:</p>
+        <div class="pills">
+          <span class="pill" onclick="setTicker('EMMVEE')">EMMVEE</span>
+          <span class="pill" onclick="setTicker('JIOFIN')">JIOFIN</span>
+          <span class="pill" onclick="setTicker('DMART')">DMART</span>
+          <span class="pill" onclick="setTicker('UTLSOLAR')">UTLSOLAR</span>
+        </div>
+      </div>
+
+      <div class="s1-stats">
+        <div class="stat-card">
+          <div class="stat-num">5<span>K+</span></div>
+          <div class="stat-lbl">Stocks covered</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">60<span>s</span></div>
+          <div class="stat-lbl">Brief generated</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">0<span>₹</span></div>
+          <div class="stat-lbl">Free to try</div>
+        </div>
+      </div>
+
+      <div class="nav-dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+
+    <!-- ── Screen 2: Loading ── -->
+    <div class="screen" id="s2">
+      <div class="s2-wrap">
+        <div class="s2-ticker" id="s2Ticker">EMMVEE</div>
+        <div class="s2-sub">Emmvee Solar Technologies Ltd</div>
+
+        <div class="ai-badge">
+          <div class="ai-dot"></div>
+          Gemini AI is reading the annual report
+        </div>
+
+        <div class="steps">
+          <div class="step done" id="step1">
+            <div class="step-icon">✓</div>
+            Fetching financials from NSE filings
+          </div>
+          <div class="step active" id="step2">
+            <div class="step-icon">⟳</div>
+            Parsing management commentary
+          </div>
+          <div class="step" id="step3">
+            <div class="step-icon">○</div>
+            Running peer comparison
+          </div>
+          <div class="step" id="step4">
+            <div class="step-icon">○</div>
+            Generating plain-language brief
+          </div>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="nav-dots">
+        <div class="dot"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+
+    <!-- ── Screen 3: Brief ── -->
+    <div class="screen" id="s3">
+      <div class="s3-header">
+        <button class="s3-back" onclick="goTo('s1')">← Back</button>
+        <div class="s3-ticker-row">
+          <div>
+            <div class="s3-ticker">EMMVEE</div>
+            <div class="s3-name">Emmvee Solar Technologies Ltd · NSE</div>
+          </div>
+          <div class="s3-verdict verdict-amber">Watch</div>
+        </div>
+      </div>
+
+      <div class="s3-body">
+
+        <div class="ai-label">AI-generated brief · 47 seconds</div>
+
+        <!-- Business Model -->
+        <div class="section">
+          <div class="section-title">Business Model</div>
+          <div class="section-text">Emmvee is India's second-largest rooftop solar EPC (Engineering, Procurement & Construction) company and a module manufacturer. Revenue split: ~65% EPC projects, ~30% module sales, ~5% O&M services. Primary customers are commercial & industrial (C&I) clients and DISCOMs. PLI scheme beneficiary for solar module manufacturing.</div>
+        </div>
+
+        <!-- Financials -->
+        <div class="section-title">3-Year Financial Trend</div>
+        <div class="fin-grid">
+          <div class="fin-card">
+            <div class="fin-label">Revenue (FY25)</div>
+            <div class="fin-value">₹3,891 Cr</div>
+            <div class="fin-trend up">↑ 20.3% YoY</div>
+          </div>
+          <div class="fin-card">
+            <div class="fin-label">EBITDA Margin</div>
+            <div class="fin-value">8.2%</div>
+            <div class="fin-trend down">↓ 1.1pp YoY</div>
+          </div>
+          <div class="fin-card">
+            <div class="fin-label">ROCE (FY25)</div>
+            <div class="fin-value">18.4%</div>
+            <div class="fin-trend up">↑ from 15.1%</div>
+          </div>
+          <div class="fin-card">
+            <div class="fin-label">Debt / Equity</div>
+            <div class="fin-value">0.42x</div>
+            <div class="fin-trend up">↓ from 0.61x</div>
+          </div>
+        </div>
+
+        <!-- Red Flags -->
+        <div class="section">
+          <div class="section-title">🚩 Red Flags</div>
+          <div class="flag flag-red">
+            <div class="flag-icon">⚠</div>
+            Promoter pledging at 12.3% of total holding — flagged in latest BSE disclosure. Watch for further increase.
+          </div>
+          <div class="flag flag-amber">
+            <div class="flag-icon">◈</div>
+            Receivables days stretched to 94 days (FY25) vs 71 days (FY23) — working capital pressure from DISCOM clients with slow payment cycles.
+          </div>
+          <div class="flag flag-green">
+            <div class="flag-icon">✓</div>
+            Order book at ₹6,200 Cr (1.6x FY25 revenue) — provides 18+ months of revenue visibility.
+          </div>
+        </div>
+
+        <!-- Peer Comparison -->
+        <div class="section">
+          <div class="section-title">Peer Comparison</div>
+          <table class="peer-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Rev Growth</th>
+                <th>ROCE</th>
+                <th>P/E</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight">
+                <td>EMMVEE</td>
+                <td class="up">20.3%</td>
+                <td>18.4%</td>
+                <td>28x</td>
+              </tr>
+              <tr>
+                <td>Waaree Energy</td>
+                <td class="up">68.4%</td>
+                <td>31.2%</td>
+                <td>52x</td>
+              </tr>
+              <tr>
+                <td>Premier Energies</td>
+                <td class="up">41.7%</td>
+                <td>24.8%</td>
+                <td>44x</td>
+              </tr>
+              <tr>
+                <td>Websol Energy</td>
+                <td class="down">-8.2%</td>
+                <td>9.1%</td>
+                <td>61x</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <button class="btn-primary" onclick="goTo('s4')">Unlock Full Access →</button>
+        <button class="btn-ghost" onclick="goTo('s1')" style="margin-top:4px;">← Search another stock</button>
+      </div>
+
+      <div class="nav-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+
+    <!-- ── Screen 4: CTA ── -->
+    <div class="screen" id="s4">
+      <div class="s4-wrap">
+        <div class="s4-icon">📬</div>
+        <h2 class="s4-h1">Get your daily research brief</h2>
+        <p class="s4-sub">Free users get 3 briefs/month. Upgrade to EquityBrief Pro for unlimited access, watchlist alerts, and weekly sector digests.</p>
+
+        <div class="plan-card">
+          <div class="plan-name">Free</div>
+          <div class="plan-price">₹0 <span>/ month</span></div>
+          <ul class="plan-features">
+            <li>3 stock briefs per month</li>
+            <li>Basic financials + red flags</li>
+            <li>NSE + BSE coverage</li>
+          </ul>
+        </div>
+
+        <div class="plan-card featured">
+          <div class="plan-name">⭐ Pro — Most Popular</div>
+          <div class="plan-price">₹199 <span>/ month</span></div>
+          <ul class="plan-features">
+            <li>Unlimited stock briefs</li>
+            <li>Promoter alert notifications</li>
+            <li>Watchlist + daily digest email</li>
+            <li>Earnings call key quotes</li>
+            <li>Sector peer comparison</li>
+          </ul>
+        </div>
+
+        <button class="btn-primary">Start Free — No credit card</button>
+        <button class="btn-ghost" onclick="goTo('s3')">← Back to brief</button>
+      </div>
+
+      <div class="nav-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot active"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function goTo(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+
+      if (id === 's2') {
+        const ticker = document.getElementById('tickerInput').value.trim().toUpperCase() || 'EMMVEE';
+        document.getElementById('s2Ticker').textContent = ticker;
+
+        // Simulate loading progression
+        const steps = ['step1','step2','step3','step4'];
+        let i = 1;
+        steps.forEach((s,idx) => {
+          document.getElementById(s).className = 'step' + (idx === 0 ? ' done' : idx === 1 ? ' active' : '');
+        });
+
+        const interval = setInterval(() => {
+          if (i < steps.length) {
+            document.getElementById(steps[i-1]).className = 'step done';
+            document.getElementById(steps[i-1]).querySelector('.step-icon').textContent = '✓';
+            if (i < steps.length) {
+              document.getElementById(steps[i]).className = 'step active';
+            }
+            i++;
+          } else {
+            clearInterval(interval);
+            setTimeout(() => goTo('s3'), 600);
+          }
+        }, 800);
+      }
+    }
+
+    function setTicker(t) {
+      document.getElementById('tickerInput').value = t;
+    }
+  </script>
+
+</body>
+</html>
